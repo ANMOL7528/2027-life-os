@@ -1,0 +1,225 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><meta name="theme-color" content="#2747c7"><title>2027 Life OS</title>
+<style>
+:root{--bg:#eef2f8;--card:#fff;--ink:#17233f;--mute:#5a6684;--line:#cfd8ea;--blue:#2747c7;--chem:#0f766e;color-scheme:light}
+[data-theme=dark]{--bg:#10182d;--card:#18223c;--ink:#e8edfb;--mute:#a2aecd;--line:#2d3a5e;--blue:#8aa2ff;--chem:#4fd1c0;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main,header{max-width:760px;margin:auto;padding:12px 16px}h1{font:700 2rem/1.1 Georgia,serif;margin:8px 0}h2{font:700 1.15rem Georgia,serif;margin:22px 0 6px}
+nav{display:flex;gap:6px;flex-wrap:wrap}button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button.on{background:var(--blue);color:var(--card);border-color:var(--blue)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.grow{flex:1;min-width:140px}
+.done .grow{text-decoration:line-through;color:var(--mute)}.chem{color:var(--chem);font-weight:600}small{color:var(--mute)}
+progress{width:100%;accent-color:var(--blue)}form{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#msg{position:sticky;bottom:0;background:var(--card);padding:6px 16px;text-align:center}#msg:empty{display:none}
+
+body{background:radial-gradient(900px 400px at 100% 0,color-mix(in srgb,var(--blue) 14%,transparent),transparent),var(--bg);background-attachment:fixed}
+header{margin-top:12px;padding:20px;border-radius:18px;background:linear-gradient(135deg,#17233f,#2747c7);color:#fff}
+header h1{margin:0}header small{color:#d5ddff}
+nav{margin-top:14px}nav button{background:#ffffff1a;border-color:#ffffff33;color:#fff;border-radius:99px}nav button.on{background:#fff;color:#17233f;border-color:#fff}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px 14px;margin:12px 0}section h2{margin-top:12px}
+.row:last-child{border-bottom:0}button{transition:background .15s,border-color .15s}button:hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+progress{appearance:none;height:10px;border:0;border-radius:9px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:linear-gradient(90deg,var(--blue),var(--chem))}
+a{color:var(--blue)}@media(max-width:520px){header{margin:8px;padding:14px}h1{font-size:1.5rem}}
+
+[data-theme=dark]{--bg:#0b1024;--card:#151d3a}
+header{position:relative;box-shadow:0 14px 40px #2747c755;background:linear-gradient(120deg,#141b3c,#2747c7 55%,#0f766e);background-size:200% 200%;animation:flow 14s ease infinite alternate}
+@keyframes flow{to{background-position:100% 100%}}
+header h1{font-size:clamp(1.5rem,6vw,2.3rem)}nav button i::before{content:attr(data-i);font-style:normal;margin-right:6px}
+section{box-shadow:0 8px 24px #17233f14;transition:border-color .2s,box-shadow .2s}section:hover{border-color:var(--blue);box-shadow:0 12px 30px #2747c72b}
+section h2{border-left:4px solid var(--blue);padding-left:10px}
+button{font-weight:500}button:active{transform:scale(.96)}button.on{background:linear-gradient(135deg,var(--blue),var(--chem));border-color:transparent}
+nav button.on{background:#fff}input:focus,select:focus{border-color:var(--blue)}
+.ring{width:130px;height:130px;margin:8px auto;border-radius:50%;display:grid;place-content:center;background:radial-gradient(var(--card) 58%,transparent 59%),conic-gradient(var(--blue),var(--chem) calc(var(--p)*1%),var(--line) 0)}
+.ring b{font-size:1.5rem}section:has(.ring){text-align:center}
+#msg{box-shadow:0 -6px 20px #0002;z-index:2}
+@media(min-width:700px){body{display:grid;grid-template-columns:clamp(200px,24vw,280px) minmax(0,1fr);align-content:start;column-gap:8px;max-width:1400px;margin:auto}
+header{grid-column:1;grid-row:1;position:sticky;top:12px;align-self:start;margin:12px 0 0 12px;width:auto;max-height:calc(100vh - 24px);overflow:auto}
+header h1{font-size:1.7rem}nav{flex-direction:column}nav button{text-align:left}main{grid-column:2;grid-row:1;max-width:none;width:100%}#msg{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1 id="count"></h1><small id="date"></small><nav id="nav"></nav></header><main id="view"></main><div id="msg" role="status"></div>
+<script>
+const KEY='lifeos2027';
+const EXAMS=[['2027-01-11','Maths'],['2027-01-12','Nepali'],['2027-01-13','Chemistry'],['2027-01-14','English'],['2027-01-17','Computer'],['2027-01-18','Physics']];
+const C='Chemistry',M='Maths',N='Nepali',E='English',P='Physics',K='Computer';
+const PLAN={'2026-12-29':[C+': list chapters, mark weak ones',M,N],'2026-12-30':[C,P,E],'2026-12-31':[C,M,K],'2027-01-01':[C,E,P],'2027-01-02':[M,C,N],'2027-01-03':[C,P,M],'2027-01-04':[M,N,C],'2027-01-05':[C+': practice paper',P,K],'2027-01-06':[M+': practice paper',C+' mistakes',E],'2027-01-07':[C,N,M],'2027-01-08':[M,E,C],'2027-01-09':[C+': practice paper',M,N],'2027-01-10':[M+': full revision',C+' recap','Formulas, then sleep early'],
+'2027-01-11':[N],'2027-01-12':[C],'2027-01-13':[E],'2027-01-14':['Rest',K+' (light)'],'2027-01-15':[K,P],'2027-01-16':[P,K],'2027-01-17':[P]};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const blank=()=>({study:{},tasks:[],habits:[],marks:{},notes:[],goals:[],journal:{},seeded:0,events:[],water:{},waterEvery:0,waterLast:0,meals:[],probable:[],sched:{out:'11:00',cs:'12:00',ce:'17:00',back:'18:30',meal:'20:00',days:[0,1,2,3,4,5]},papers:[],results:[],study1:'',habit:'',lastBackup:'',fired:{},weekly:[],pin:'',chapters:[],hide:[],exams:[],am:'',pm:'',targets:{},acts:{},theme:'light'});
+let pending=null,S=blank(),tab='Today',q='',undo=null,canSave=true;
+function say(t,u){clearTimeout(say.timer);if(!u)say.timer=setTimeout(()=>{if(!msg.querySelector('button,input'))msg.innerHTML=''},8000);undo=u||null;msg.innerHTML=esc(t)+(u?' <button data-a="undo">Undo</button>':'')}
+try{const raw=localStorage.getItem(KEY);if(raw)S={...blank(),...JSON.parse(raw)}}catch(e){canSave=false}
+function seed(){if(S.seeded)return;['Plan my top 3 priorities','Read for 15 minutes','Learn one new thing','Tidy my study space','Review my day','Sleep on time'].forEach((text,i)=>S.habits.push({id:'r'+i,text}));S.seeded=1}
+seed();
+function save(){try{if(!canSave)throw 0;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Not saved on this device. Download a backup.')}}
+const btn=(a,l,id,on)=>(a=='del'?btn('edit','Edit',id):'')+`<button data-a="${a}" data-id="${esc(id??'')}" class="${on?'on':''}">${l}</button>`;
+function study(d){return plan(d).map((t,i)=>{const k=d+'#'+i,x=S.study[k];return `<div class="row ${x?'done':''}"><span class="grow ${t.startsWith(C)?'chem':''}">${t}</span>${btn('study',x?'Done':'Mark done',k,x)}</div>`}).join('')}
+const taskRow=t=>`<div class="row ${t.done?'done':''}"><span class="grow">${t.high?'❗ ':''}${esc(t.text)}</span><input type="date" data-due="${t.id}" value="${t.due}" aria-label="Due date">${btn('task',t.done?'Done':'Mark done',t.id,t.done)}${btn('del','Delete','tasks:'+t.id)}</div>`;
+const ACTS=['Push-ups','Sit-ups','Crunches','Plank (seconds)'];
+const DEF=[10,15,12,20],goal=i=>S.targets[i]??DEF[i];
+const tally=d=>ACTS.map((n,i)=>`${n}: ${S.acts[d]?.[i]||0} of ${goal(i)}`);
+const isRest=d=>S.weekly.includes(new Date(d+'T00:00').getDay())||S.events.some(x=>x.date==d&&x.type=='Rest day');
+function activity(today){const rec=S.acts[today]||{},past=Object.keys(S.acts).filter(d=>d<today).sort().reverse();
+return '<h2>Self development: today</h2>'+(isRest(today)?'<p>Rest day. Nothing is expected.</p>':'<p>Stop if anything hurts or you feel exhausted.</p>')+ACTS.map((n,i)=>{const t=goal(i),v=rec[i]||0,last=past.filter(d=>S.acts[d][i]>0).slice(0,3),up=t&&!rec.pain&&!isRest(today)&&last.length==3&&last.every(d=>S.acts[d][i]>=t&&!S.acts[d].pain);
+return `<div class="row"><span class="grow">${n}${t?` <small>${Math.min(100,Math.round(v/t*100))}%, ${Math.max(0,t-v)} left</small>`:''}${up?` <small>Met 3 times. You could try ${t+(i==3?2:1)}.</small>`:''}</span><label>Target <input type="number" min="0" style="width:72px" data-target="${i}" value="${t||''}"></label>${btn('add','−1',i+':-1')}${btn('add','+1',i+':1')}${btn('add','+5',i+':5')}${up?btn('up','Raise target',i+':'+(t+(i==3?2:1))):''}<label>Done <input type="number" min="0" style="width:72px" data-act="${i}" value="${v||''}"></label></div>`}).join('')+btn('pain',rec.pain?'Pain reported: rest today':'I felt pain','',rec.pain)+'<h2>Last 7 recorded days</h2>'+(past.slice(0,7).map(d=>`<div class="row"><span class="grow">${nice(d)}</span><small>${ACTS.map((n,i)=>n+': '+(S.acts[d][i]||0)).join(', ')}</small></div>`).join('')||'<p>No earlier records yet.</p>')}
+function calendar(today){const all=[...allExams().filter(([d,n])=>!S.exams.some(x=>x.date==d&&x.text==n)).map(([date,text])=>({date,text:text+' exam',type:'Exam'})),...S.events,...S.exams.map(x=>({...x,id:0,type:'Exam'}))].sort((a,b)=>a.date.localeCompare(b.date));
+return `<h2>Calendar</h2><form data-f="events"><input name="text" class="grow" placeholder="Event or reason" required><input type="date" name="date" value="${today}" required><select name="type"><option>Event</option><option>Deadline</option><option>Rest day</option></select><button>Add to calendar</button></form>`+all.filter(x=>x.date>=today).map(x=>`<div class="row"><span class="grow">${esc(x.text)} <small>${esc(x.type)}</small></span>${nice(x.date)}${x.id?btn('del','Delete','events:'+x.id):''}</div>`).join('')}
+function score(d){const r=isRest(d),a=[];plan(d).forEach((_,i)=>a.push(!!S.study[d+'#'+i]));S.tasks.filter(t=>t.due==d||t.due<d&&!t.done).forEach(t=>a.push(t.done));
+if(!r){S.habits.forEach(h=>{const v=S.marks[d+'#'+h.id];if(v!='Rest')a.push(v=='Done')});if(!S.acts[d]?.pain)ACTS.forEach((_,i)=>{if(goal(i)>0)a.push((S.acts[d]?.[i]||0)>=goal(i))})}
+const n=a.filter(Boolean).length;return `<h2>Today's progress: ${a.length?Math.round(n/a.length*100):0}%</h2><div class="ring" style="--p:${a.length?n/a.length*100:0}"><b>${n}/${a.length}</b></div><small>${n} of ${a.length} done</small>`}
+function journal(d){const j=S.journal[d]||{};return '<h2>Self improvement today</h2>'+[['read','Pages read','number'],['learn','Minutes learning a skill','number'],['well','What went well today','text'],['next','What I will improve tomorrow','text']].map(([k,l,t])=>`<div class="row"><label class="grow">${l}<br><input type="${t}" min="0" style="width:100%" data-j="${k}" value="${esc(j[k]??'')}"></label></div>`).join('')}
+const goals=()=>'<h2>Goals, skills and projects</h2><form data-f="goals"><input name="text" class="grow" placeholder="Goal, chapter, skill or project" required><select name="cat"><option>Study</option><option>Career</option><option>Skill</option><option>Project</option><option>Personal</option><option>Achievement</option><option>Exam result</option></select><button>Add goal</button></form>'+(S.goals.map(x=>`<div class="row ${x.done?'done':''}"><span class="grow">${esc(x.text)} <small>${esc(x.cat)}</small></span>${btn('goal',x.done?'Achieved':'Mark achieved',x.id,x.done)}${btn('del','Delete','goals:'+x.id)}</div>`).join('')||'<p>Add your first goal for 2027.</p>');
+const report=()=>'<h2>Last 7 days</h2>'+[...Array(7)].map((_,k)=>{const x=new Date();x.setDate(x.getDate()-k);const d=iso(x),j=S.journal[d]||{},st=Object.keys(S.study).filter(i=>i.startsWith(d)&&S.study[i]).length,hb=Object.entries(S.marks).filter(([i,v])=>i.startsWith(d)&&v=='Done').length;return `<div class="row"><strong class="grow">${nice(d)}</strong><small>Study blocks ${st}, habits ${hb}, pages ${+j.read||0}, learning ${+j.learn||0} min<br>${ACTS.map((n,i)=>n+' '+(S.acts[d]?.[i]||0)).join(', ')}</small></div>`}).join('');
+const allExams=()=>[...EXAMS,...S.exams.map(x=>[x.date,x.text])].sort((a,b)=>a[0].localeCompare(b[0]));
+function plan(d){if(PLAN[d])return PLAN[d];if(isRest(d))return [];const end=new Date(d+'T00:00');end.setDate(end.getDate()+14);return [...new Set(S.exams.filter(x=>x.date>d&&x.date<=iso(end)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>'Revise '+esc(x.text)))].slice(0,3)}
+const examsView=()=>'<h2>Add an exam</h2><form data-f="exams"><input name="text" class="grow" placeholder="Subject" required><input type="date" name="date" required><button>Add exam</button></form><small>Revision blocks appear on Today for the 14 days before it.</small><h2>Exams</h2>'+allExams().map(([d,n])=>{const x=S.exams.find(e=>e.date==d&&e.text==n);return `<div class="row"><span class="grow">${esc(n)}</span>${nice(d)}${x?btn('del','Delete','exams:'+x.id):''}</div>`}).join('');
+function year(){const sum=(o,p,fn)=>Object.entries(o).filter(([k])=>k.startsWith(p)).reduce((a,[k,v])=>a+fn(v),0);
+const rows=[...Array(12)].map((_,i)=>{const p='2027-'+String(i+1).padStart(2,'0'),n=[sum(S.study,p,v=>v?1:0),sum(S.marks,p,v=>v=='Done'?1:0),sum(S.journal,p,v=>+v.read||0),sum(S.journal,p,v=>+v.learn||0),...ACTS.map((_,j)=>sum(S.acts,p,v=>v[j]||0))];return {m:new Date(2027,i).toLocaleString('en-GB',{month:'long'}),n}});
+const line=n=>`Study blocks ${n[0]}, habits ${n[1]}, pages ${n[2]}, learning ${n[3]} min<br>`+ACTS.map((a,j)=>a+' '+n[4+j]).join(', '),row=(t,n)=>`<div class="row"><strong class="grow">${t}</strong><small>${n.some(Boolean)?line(n):'No records'}</small></div>`;
+return '<h2>2027 by month</h2>'+rows.map(r=>row(r.m,r.n)).join('')+'<h2>2027 total</h2>'+row('Year',rows[0].n.map((_,j)=>rows.reduce((a,r)=>a+r.n[j],0)))+`<p>Goals achieved: ${S.goals.filter(g=>g.done).length} of ${S.goals.length}</p>`}
+function search(){const all=['chapters','tasks','events','goals','notes','habits','exams'].flatMap(l=>S[l].map(x=>[l,x.text,x.date||x.due||x.cat||'']));const hit=q?all.filter(x=>x.join(' ').toLowerCase().includes(q.toLowerCase())):[];
+return `<h2>Search everything</h2><input id="q" placeholder="Type to search" value="${esc(q)}">`+hit.map(([l,t,m])=>`<div class="row"><span class="grow">${esc(t)} <small>${esc(m)}</small></span>${btn('tab','Open '+l,{papers:'Exams',chapters:'Study',tasks:'Tasks',events:'Calendar',goals:'Goals',notes:'Notes',habits:'Habits',exams:'Exams'}[l])}</div>`).join('')}
+const REM=[['am','Morning plan','07:00'],['study1','Study time','16:00'],['habit','Habit check','19:00'],['pm','Evening review','21:00']];
+const reminders=()=>{const now=new Date().toTimeString().slice(0,5),p=window.Notification?Notification.permission:'unavailable';return `<h2>Reminders</h2><p>They work only while this app is open. Pop-ups: ${p=='granted'?'allowed':p=='denied'?'blocked in browser settings':'not allowed yet'}.</p>`+REM.map(([k,l])=>`<div class="row"><strong class="grow">${l}<br><small>${S[k]?'Next: '+(S[k]>now?'today':'tomorrow')+' at '+S[k]:'Off'}</small></strong><input type="time" data-time="${k}" value="${S[k]}" aria-label="${l} time">${S[k]?btn('off','Turn off',k):''}</div>`).join('')+`<p>${btn('suggest','Use suggested times')} ${btn('notify','Allow pop-up notifications')} ${btn('testnote','Send a test notification')}</p>`};
+function popup(body){try{if(Notification.permission!='granted')return 'Pop-ups are '+(Notification.permission=='denied'?'blocked in this browser.':'not allowed yet. Press Allow pop-up notifications.');if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(r=>r.showNotification('2027 Life OS',{body}));else new Notification('2027 Life OS',{body});return 'Pop-up sent. If you saw none, check Windows notification settings.'}catch(e){return 'This browser cannot show pop-ups from this file.'}}
+function remind(){const n=new Date(),d=iso(n);if(shownDay&&shownDay!=d)render();const t=n.toTimeString().slice(0,5),due=REM.filter(([k])=>S[k]&&t>=S[k]&&S.fired[k]!=d).sort((x,y)=>S[y[0]].localeCompare(S[x[0]]));if(!due.length)return;due.forEach(([k])=>S.fired[k]=d);
+const m=due[0][1]+'. Tasks due: '+S.tasks.filter(x=>!x.done&&x.due<=d).length+'. Study blocks left: '+plan(d).filter((_,i)=>!S.study[d+'#'+i]).length+'. Habits left: '+S.habits.filter(h=>!S.marks[d+'#'+h.id]).length+'.';save();say(m);popup(m)}
+setInterval(remind,15000);document.addEventListener('visibilitychange',remind);
+const studyView=()=>'<h2>Subjects, chapters and assignments</h2><form data-f="chapters"><input name="subject" placeholder="Subject" required><input name="text" class="grow" placeholder="Chapter or assignment" required><select name="kind"><option>Chapter</option><option>Assignment</option></select><button>Add</button></form>'+([...new Set(S.chapters.map(c=>c.subject.trim()))].map(n=>{const l=S.chapters.filter(c=>c.subject.trim()==n),d=l.filter(c=>c.done).length;return `<h2>${esc(n)}</h2><progress max="${l.length}" value="${d}"></progress><small>${d} of ${l.length} done</small>`+l.map(c=>`<div class="row ${c.done?'done':''}"><span class="grow">${esc(c.text)} <small>${esc(c.kind)}</small></span>${btn('chap',c.done?'Done':'Mark done',c.id,c.done)}${btn('del','Delete','chapters:'+c.id)}</div>`).join('')}).join('')||'<p>Add your Chemistry chapters first.</p>');
+function focus(d){const e=allExams().find(x=>x[0]>=d),a=[];S.tasks.filter(t=>!t.done&&t.due<d).slice(0,1).forEach(t=>a.push('Overdue task: '+esc(t.text)));if(e)a.push('Prepare for '+esc(e[1])+' on '+nice(e[0]));const c=e&&S.chapters.find(c=>!c.done&&c.subject.trim().toLowerCase()==e[1].toLowerCase());if(c)a.push('Next: '+esc(c.text));return a.length?'<h2>Suggested focus</h2><p>'+a.join('<br>')+'</p>':''}
+function chart(){const v=[...Array(7)].map((_,k)=>{const x=new Date();x.setDate(x.getDate()-6+k);const d=iso(x);return [d,Object.entries(S.study).filter(([i,on])=>on&&i.startsWith(d)).length+Object.entries(S.marks).filter(([i,m])=>m=='Done'&&i.startsWith(d)).length]}),max=Math.max(1,...v.map(x=>x[1]));return '<h2>Study and habits completed</h2>'+v.map(([d,n])=>`<div class="row"><span style="width:100px">${nice(d)}</span><progress class="grow" max="${max}" value="${n}"></progress>${n}</div>`).join('')}
+const HIDE=["Today's progress",'Suggested focus','Self development today','Study today','Daily routine','Tasks due'];
+const custom=()=>'<h2>Show on Today</h2>'+HIDE.map((h,i)=>`<label class="row"><input type="checkbox" data-hide="${i}" ${S.hide.includes(i)?'':'checked'}>${h}</label>`).join('');
+let month=iso(new Date()).slice(0,7),day='';
+function grid(){const [y,mo]=month.split('-').map(Number),first=(new Date(y,mo-1,1).getDay()+6)%7,len=new Date(y,mo,0).getDate(),on=d=>[...allExams().filter(x=>x[0]==d).map(x=>esc(x[1])+' exam'),...S.events.filter(x=>x.date==d).map(x=>esc(x.text)),...S.tasks.filter(x=>x.due==d).map(x=>'Task: '+esc(x.text))];
+return `<div class="row">${btn('month','Previous',-1)}<strong class="grow">${new Date(y,mo-1).toLocaleString('en-GB',{month:'long',year:'numeric'})}</strong>${btn('month','Next',1)}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<small>${w}</small>`).join('')}${'<span></span>'.repeat(first)}${[...Array(len)].map((_,i)=>{const d=month+'-'+String(i+1).padStart(2,'0');return btn('day',(i+1)+(allExams().some(x=>x[0]==d)?' E':isRest(d)?' R':on(d).length?' •':''),d,d==day)}).join('')}</div><small>E exam, R rest, • something planned</small>${day?`<p><strong>${nice(day)}</strong><br>${on(day).join('<br>')||'Nothing planned.'}</p>`:''}`}
+const extra=()=>'<h2>Weekly rest days</h2>'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((w,i)=>btn('weekly',w,i,S.weekly.includes(i))).join(' ')+'<h2>App lock</h2><p>Keeps casual users out. It does not encrypt your data, and a forgotten PIN cannot be recovered.</p>'+'<div data-pins>'+(S.pin?`<label>Current PIN <input type="password" data-pin id="old"></label> ${btn('unpin','Remove PIN')} ${btn('locknow','Lock now')}`:`<label>New PIN <input type="password" data-pin id="p1" inputmode="numeric"></label> <label>Repeat <input type="password" data-pin id="p2" inputmode="numeric"></label> ${btn('setpin','Set PIN')}`)+' <label><input type="checkbox" data-show> Show PIN</label></div>';
+let hours=4,draft=[];
+function makePlan(d){const items=[],add=t=>items.push(t),exam=allExams().find(x=>x[0]>=d);
+S.tasks.filter(t=>!t.done&&t.due<=d).sort((a,b)=>b.high-a.high||a.due.localeCompare(b.due)).forEach(t=>add('Task: '+t.text));
+if(isRest(d))return [];
+const study=plan(d).filter((_,i)=>!S.study[d+'#'+i]).map(x=>x.replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(c)));if(!study.length&&exam)study.push('Revise '+exam[1]);
+const open=S.chapters.filter(c=>!c.done).map(c=>c.subject+': '+c.text);
+return [...study,...items,...open].slice(0,hours)}
+const planner=d=>`<h2>Plan my day</h2><p>A free helper that follows simple rules using your own entries. It is not an AI chatbot.</p><label>Hours I can work today <input type="number" id="hours" min="1" max="8" value="${hours}"></label> ${btn('makeplan','Make my plan')}`+(draft.length?'<h2>Suggested blocks</h2>'+draft.map((t,i)=>`<div class="row"><span class="grow">Block ${i+1}: ${esc(t)} <small>50 min, then 10 min break</small></span></div>`).join('')+`<p>${btn('accept','Add these to my tasks')}</p>`:'<p>No plan yet. On a rest day, the helper leaves your day free.</p>');
+function ics(){const z=t=>String(t).replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n'),day=d=>d.replaceAll('-',''),today=iso(new Date()),out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LifeOS2027//EN'];
+const ev=(uid,title,lines,alarm)=>out.push('BEGIN:VEVENT','UID:'+uid+'@lifeos2027','DTSTAMP:'+day(today)+'T000000Z','SUMMARY:'+z(title),...lines,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+z(title),'TRIGGER:'+alarm,'END:VALARM','END:VEVENT');
+allExams().filter(x=>x[0]>=today).forEach(([d,n])=>ev('exam-'+d+'-'+encodeURIComponent(n),n+' exam',['DTSTART;VALUE=DATE:'+day(d)],'-PT6H'));
+S.tasks.filter(t=>!t.done&&t.due>=today).forEach(t=>ev('task-'+t.id,t.text,['DTSTART;VALUE=DATE:'+day(t.due)],'PT8H'));
+if(today<='2027-12-31')REM.filter(([k])=>S[k]).forEach(([k,l])=>ev('rem-'+k,'Life OS: '+l,['DTSTART:'+day(today)+'T'+S[k].replace(':','')+'00','DURATION:PT10M','RRULE:FREQ=DAILY;UNTIL=20271231T235959'],'PT0S'));
+return [...out,'END:VCALENDAR',''].join('\r\n')}
+const phone=()=>`<h2>Phone reminders, free</h2><p>Download a calendar file of your exams, tasks and reminder times, then import it into your calendar app. It is a one-time copy, so later changes need a new import.</p>${btn('ics','Download calendar file')}`;
+const ICON={Today:'🏠',Planner:'🧭',Exams:'🎓',Study:'📚',Calendar:'📅',Tasks:'✅',Habits:'🔁','Self development':'💪',Goals:'🎯',Report:'📊',Search:'🔍',Notes:'📝',Settings:'⚙️',Assistant:'💬',Sync:'🔄'};
+const HELP='<h2>Start here</h2><p>1. Add your chapters under Study. 2. Open Planner and make a plan. 3. Tick things off here. 4. Back up each week in Settings.</p>';
+let cat='',shownDay='';
+const results=()=>'<h2>Exam results</h2><form data-f="results"><input name="text" placeholder="Subject" required><input type="number" name="got" min="0" step="any" placeholder="Marks" required><input type="number" name="full" min="1" step="any" placeholder="Full marks" required><button>Save result</button></form>'+S.results.map(r=>{const pc=Math.round(r.got/r.full*100);return `<div class="row"><span style="width:110px">${esc(r.text)}</span><progress class="grow" max="100" value="${pc}"></progress>${esc(r.got)}/${esc(r.full)} (${pc}%)${btn('del','Delete','results:'+r.id)}</div>`}).join('');
+const TERMS=['First term','Second term','Third term','Final'];let term=TERMS[0];
+function papers(){const list=S.papers.filter(p=>p.term==term),g={};list.forEach(p=>{const k=p.subject.trim().toLowerCase()+'|'+p.text.trim().toLowerCase();(g[k]??={s:p.subject,t:p.text,y:new Set(),n:0}).y.add(p.year);g[k].n++});
+const top=Object.values(g).sort((a,b)=>b.y.size-a.y.size||b.n-a.n);
+return '<h2>Previous year questions</h2><p>'+TERMS.map(t=>btn('term',t,t,t==term)).join(' ')+'</p><form data-f="papers"><input type="hidden" name="term" value="'+term+'"><input name="subject" placeholder="Subject" required><input type="number" name="year" placeholder="Paper year" min="1990" max="2100" required><input name="text" placeholder="Topic or chapter" required><input name="question" class="grow" placeholder="Question (optional)"><button>Add question</button></form>'
++'<h2>Most repeated topics</h2><p>Counted from the papers you add. This shows what came often, not what will come, so still study the whole syllabus.</p>'+(top.map(x=>`<div class="row"><span class="grow">${esc(x.s)}: <b>${esc(x.t)}</b></span><small>${x.y.size} year(s), ${x.n} question(s)</small></div>`).join('')||'<p>No questions added for this term yet.</p>')
++(list.length?'<h2>Saved questions</h2>'+[...list].sort((a,b)=>b.year-a.year).map(p=>`<div class="row"><span class="grow">${esc(p.year)} ${esc(p.subject)}: ${esc(p.text)} <small>${esc(p.question||'')}</small></span>${btn('del','Delete','papers:'+p.id)}</div>`).join(''):'')}
+function views(){const today=iso(new Date()),tasks=[...S.tasks].sort((a,b)=>b.high-a.high||a.due.localeCompare(b.due));
+if(tab=='Self development')return activity(today)+journal(today);if(tab=='Goals')return goals();if(tab=='Planner')return planner(today);if(window.X?.[tab])return X[tab]();if(tab=='Study')return studyView();if(tab=='Report')return chart()+report()+year();if(tab=='Search')return search();if(tab=='Calendar')return grid()+calendar(today);
+if(tab=='Today'){const p=plan(today),n=p.filter((_,i)=>S.study[today+'#'+i]).length,due=tasks.filter(t=>t.due<=today&&!t.done);
+return `${!S.lastBackup||(new Date(today)-new Date(S.lastBackup))/864e5>=7?'<p>Back up your data. '+btn('tab','Open backup','Settings')+'</p>':''}${S.chapters.length?'':HELP}${score(today)}${focus(today)}${isRest(today)?'<h2>Rest day</h2>':`<h2>Self development today</h2><p>${tally(today).join('<br>')}</p>${btn('tab','Count my exercises','Self development')}`}<h2>Study today</h2>${p.length?`<progress max="${p.length}" value="${n}"></progress><small>${n} of ${p.length} done</small>`+study(today):'<p>No study block planned for today.</p>'}<h2>Daily routine</h2>${S.habits.map(h=>`<div class="row"><span class="grow">${esc(h.text)}</span>${btn('mark','Done',h.id+':Done',S.marks[today+'#'+h.id]=='Done')}</div>`).join('')}<h2>Tasks due</h2>${due.map(taskRow).join('')||'<p>Nothing due. Add one under Tasks.</p>'}`}
+if(tab=='Exams')return examsView()+results()+'<h2>January timetable</h2>'+Object.keys(PLAN).map(d=>`<h3>${nice(d)}</h3>`+study(d)).join('');
+if(tab=='Tasks')return `<h2>Tasks</h2><form data-f="tasks"><input name="text" class="grow" placeholder="New task" required><input type="date" name="due" value="${today}" required><select name="high"><option value="0">Normal</option><option value="1">High</option></select><select name="repeat" aria-label="Repeat"><option value="0">Once</option><option value="1">Daily</option><option value="7">Weekly</option></select><button>Add task</button></form>`+tasks.map(taskRow).join('');
+if(tab=='Habits')return '<h2>Habits today</h2><form data-f="habits"><input name="text" class="grow" placeholder="New habit, e.g. sleep by 10" required><button>Add habit</button></form>'+S.habits.map(h=>{const v=S.marks[today+'#'+h.id];return `<div class="row"><span class="grow">${esc(h.text)} <small>${Object.entries(S.marks).filter(([k,x])=>k.endsWith('#'+h.id)&&x=='Done').length} days done</small></span>${['Done','Skipped','Rest'].map(x=>btn('mark',x,h.id+':'+x,v==x)).join('')}${btn('del','Delete','habits:'+h.id)}</div>`}).join('');
+if(tab=='Notes')return `<h2>Notes and links</h2><form data-f="notes"><input name="text" class="grow" placeholder="Formula, link, idea" required><input name="cat" placeholder="Category"><button>Save note</button></form><input id="q" placeholder="Search notes" value="${esc(q)}"><p>`+[...new Set(S.notes.map(x=>x.cat).filter(Boolean))].map(c=>btn('cat',esc(c),c,c==cat)).join(' ')+'</p>'+[...S.notes].sort((a,b)=>!!b.pin-!!a.pin).filter(x=>(!cat||x.cat==cat||!S.notes.some(n=>n.cat==cat))&&(x.text+x.cat).toLowerCase().includes(q.toLowerCase())).map(x=>`<div class="row">${btn('pin1',x.pin?'★ Pinned':'☆ Pin',x.id,x.pin)}<span class="grow">${esc(x.text).replace(/https?:\/\/[^\s&]+(&#38;[^\s&]+)*/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)} <small>${esc(x.cat)}</small></span>${btn('del','Delete','notes:'+x.id)}</div>`).join('');
+return phone()+extra()+custom()+reminders()+`<h2>Backup</h2><p>Your data stays in this browser. Last backup: <strong>${S.lastBackup?nice(S.lastBackup):'never'}</strong>. Back up weekly and keep a copy off this laptop. The PIN is not included.</p>${btn('export','Download backup')} <label>Restore from a backup <input type="file" id="file" accept=".json"></label><h2>Appearance</h2>${btn('theme','Switch light or dark')}`}
+function render(){const today=shownDay=iso(new Date()),next=allExams().find(x=>x[0]>=today);document.documentElement.dataset.theme=S.theme;
+const days=next&&Math.round((new Date(next[0]+'T00:00')-new Date(today+'T00:00'))/864e5);
+count.textContent=next?(days?`${next[1]} exam in ${days} day${days>1?'s':''}`:`${next[1]} exam today`):'Exams finished';date.textContent=nice(today)+' · version 1.5';
+nav.innerHTML=['Today','Study','Exams','Tasks','Health','Notes','More'].map(t=>btn('tab',t,t,t==tab||t=='More'&&MORE.includes(tab))).join('');let h=views();if(tab=='Today')h=h.split(/(?=<h2)/).filter(x=>!S.hide.some(i=>x.startsWith('<h2>'+HIDE[i]))).join('');view.innerHTML=h.split(/(?=<h2)/).filter(x=>x.trim()).map(x=>`<section>${x}</section>`).join('')}
+document.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const {a,id}=b.dataset;if(a[0]=='x'||a=='nsub')return;
+if(a=='tab'){tab=id;render();return scrollTo(0,0)}
+if(a=='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({...S,pin:'',photos:await allPhotos()})],{type:'application/json'}));l.download='lifeos-backup-'+iso(new Date())+'.json';l.click();S.lastBackup=iso(new Date());save();render();return say('Backup file created. Check your Downloads folder.')}
+if(a=='add'){const [i,n]=id.split(':'),d=iso(new Date());S.acts[d]={...S.acts[d],[i]:Math.max(0,(S.acts[d]?.[i]||0)+ +n)}}
+if(a=='up'){const [i,n]=id.split(':');S.targets[i]=+n}
+if(a=='pain'){const d=iso(new Date());S.acts[d]={...S.acts[d],pain:!S.acts[d]?.pain}}
+if(a=='study')S.study[id]=!S.study[id];
+if(a=='task'){const t=S.tasks.find(t=>t.id==id);t.done=!t.done;if(t.done&&+t.repeat){const n=new Date(t.due+'T00:00');n.setDate(n.getDate()+ +t.repeat);S.tasks.push({...t,id:Date.now().toString(36),done:false,due:iso(n)});t.repeat=0}}
+if(a=='mark'){const [h,v]=id.split(':');S.marks[iso(new Date())+'#'+h]=v}
+if(a=='chap'){const c=S.chapters.find(x=>x.id==id);c.done=!c.done}
+if(a=='goal'){const g=S.goals.find(x=>x.id==id);g.done=!g.done}
+if(a=='notify'){try{Notification.requestPermission().then(r=>say(r=='granted'?'Notifications allowed.':'Notifications are not allowed.'))}catch(e){say('This browser cannot show notifications.')}return}
+if(a=='month'){const [y,m]=month.split('-').map(Number);month=iso(new Date(y,m-1+ +id,1)).slice(0,7);day='';return render()}
+if(a=='day'){day=id;return render()}
+if(a=='weekly')S.weekly=S.weekly.includes(+id)?S.weekly.filter(x=>x!=id):[...S.weekly,+id];
+if(a=='pin1'){const n=S.notes.find(x=>x.id==id);n.pin=!n.pin}
+if(a=='setpin'){if(p1.value.length<4)return say('Use at least 4 characters.');if(p1.value!==p2.value)return say('The two PINs do not match.');S.pin=p1.value;say('PIN set.')}
+if(a=='unpin'){if(old.value!==S.pin)return say('Wrong PIN.');S.pin='';say('PIN removed.')}
+if(a=='locknow')return lock();
+if(a=='edit'){const [list,i]=id.split(':');msg.innerHTML=`<input id="ed" aria-label="Edit text" value="${esc(S[list].find(x=>x.id==i).text)}"> ${btn('saveedit','Save',id)} ${btn('cancel','Cancel')}`;ed.focus();return}
+if(a=='cancel'){msg.innerHTML='';return}
+if(a=='saveedit'){const [list,i]=id.split(':'),v=ed.value.trim();if(!v)return;S[list].find(x=>x.id==i).text=v;say('Saved.')}
+if(a=='off'){S[id]=''}
+if(a=='suggest')REM.forEach(([k,,v])=>{S[k]=v;S.fired[k]=new Date().toTimeString().slice(0,5)>=v?iso(new Date()):''});
+if(a=='restore'){const before=S,{photos,...data}=pending;for(const [k,v] of Object.entries(photos||{}))await photo('put',k,v);S={...blank(),...data,pin:before.pin};seed();canSave=true;say('Backup restored.',()=>S=before)}
+if(a=='testnote')return say(popup('This is a test.'));
+if(a=='makeplan'){hours=Math.min(8,Math.max(1,Math.round(+document.getElementById('hours').value||1)));draft=makePlan(iso(new Date()));return render()}
+if(a=='accept'){const d=iso(new Date());draft.forEach((text,i)=>{if(!text.startsWith('Task: ')&&!S.tasks.some(t=>t.text==text&&t.due==d))S.tasks.push({id:Date.now().toString(36)+i,text,due:d,high:0})});draft=[];say('Added to your tasks.')}
+if(a=='ics'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'}));l.download='lifeos-2027.ics';l.click();return say('Calendar file created. Check your Downloads folder.')}
+if(a=='cat'){cat=cat==id?'':id;return render()}
+if(a=='term'){term=id;return render()}
+if(a=='water'){const d=iso(new Date());S.water[d]=Math.max(0,(S.water[d]||0)+ +id)}
+if(a=='waterrem'){S.waterEvery=+id;S.waterLast=Date.now()}
+if(a=='photo'){const u=await photo('get',id);if(u){msg.innerHTML=`<img src="${u}" alt="Saved photo" style="max-width:100%;max-height:70vh"><br>${btn('cancel','Close')}`}else say('This photo is stored on another device.');return}
+if(a=='import'){const rows=document.getElementById('bulk').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(r=>r[0]&&r[1]);if(!rows.length)return say('Use: Subject | question | hint');rows.forEach(([subject,text,hint],i)=>S.probable.push({id:Date.now().toString(36)+i,subject,text,hint:hint||''}));say(rows.length+' added.')}
+if(a=='update'){const r=await navigator.serviceWorker?.getRegistration();if(!r)return say('Updates apply to the installed web app.');if(!navigator.onLine)return say('Connect to the internet first.');try{await r.update();await caches.open('lifeos-v8').then(c=>c.addAll(['./','index.html','extras.js'].map(u=>new Request(u,{cache:'reload'}))));location.reload()}catch(x){say('Update failed. Try again later.')}return}
+if(a=='theme')S.theme=S.theme=='dark'?'light':'dark';
+if(a=='del'){const [list,i]=id.split(':'),at=S[list].findIndex(x=>x.id==i),[gone]=S[list].splice(at,1);say('Deleted.',()=>S[list].splice(at,0,gone))}
+if(a=='undo'&&undo){undo();say('Restored.')}
+save();render()};
+document.onsubmit=e=>{e.preventDefault();const f=e.target;if(f.id=='noteform')return;const d=Object.fromEntries(new FormData(f));d.text=d.text.trim();if(!d.text)return;if('high' in d)d.high=+d.high;S[f.dataset.f].push({id:Date.now().toString(36),...d});save();render()};
+document.onchange=async e=>{const t=e.target,{target,act,j}=t.dataset;if(t.dataset.hide!==undefined){const i=+t.dataset.hide;S.hide=t.checked?S.hide.filter(x=>x!=i):[...S.hide,i];save();return}if(t.dataset.time){S[t.dataset.time]=t.value;delete S.fired[t.dataset.time];save();return}if(j){const d=iso(new Date());S.journal[d]={...S.journal[d],[j]:t.value};save();return}if(target!==undefined||act!==undefined){const n=Math.max(0,Math.round(+t.value||0));if(act!==undefined){const d=iso(new Date());S.acts[d]={...S.acts[d],[act]:n}}else S.targets[target]=n;save();setTimeout(render);return}if(t.dataset.due&&t.value){S.tasks.find(x=>x.id==t.dataset.due).due=t.value;save();render()}
+if(t.id=='file'&&t.files[0])try{const d=JSON.parse(await t.files[0].text());if(!Array.isArray(d.tasks)||!Array.isArray(d.notes)||!Array.isArray(d.habits))throw 0;pending=d;msg.innerHTML=`Backup has ${d.tasks.length} tasks, ${d.habits.length} habits and ${d.notes.length} notes. It will replace what is here. ${btn('restore','Replace my data')} ${btn('cancel','Cancel')}`;t.value=''}catch(x){say('That file is not a Life OS backup.')}};
+document.oninput=e=>{if(e.target.id=='q'){q=e.target.value;render();const i=document.getElementById('q');i.focus();i.setSelectionRange(q.length,q.length)}};
+
+const MORE=['More','Calendar','Planner','Habits','Goals','Report','Search','Assistant','Sync','Settings'];
+const SUB=['Mathematics','Physics','Chemistry','Computer Science','Other'],KIND=['Note','Formula','Concept','Idea','Important question','Resource'];
+// photos live in IndexedDB, which holds far more than localStorage
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('lifeos-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function photo(op,k,v){const db=await idb();return new Promise((ok,no)=>{const t=db.transaction('p','readwrite'),st=t.objectStore('p'),r=op=='put'?st.put(v,k):st.get(k);t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})}
+async function allPhotos(){const o={};for(const n of S.notes)if(n.photo){const v=await photo('get',n.id);if(v)o[n.id]=v}return o}
+const shrink=f=>createImageBitmap(f).then(b=>{const k=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)});
+const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3),clock=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function schedule(d){const c=S.sched,out=c.days.includes(new Date(d+'T00:00').getDay())&&!isRest(d),meal=mins(c.meal);
+if(!out)return [['09:30','Study block, 60 min'],['11:00','Free time'],['16:00','Study or revision, 60 min'],[c.meal,'Meal, 1 hour']];
+const back=mins(c.back),first=Math.max(back+75,meal+60),rows=[['09:30','Light revision, 30 min (optional)'],[c.out,'Leave for college'],[c.cs,'College until '+c.ce],[c.back,'Home. Rest, 1 to 1.5 hours']];
+if(meal-(back+75)>=40)rows.push([clock(back+75),'Short study, '+Math.min(45,meal-back-75)+' min']);rows.push([c.meal,'Meal, 1 hour'],[clock(first),'Study block, 45 to 60 min']);return rows.sort((a,b)=>a[0].localeCompare(b[0]))}
+const sched=d=>'<h2>My day</h2>'+schedule(d).map(([t,x])=>`<div class="row"><b style="width:56px">${t}</b><span class="grow">${x}</span></div>`).join('')+'<small>A flexible guide. Skip or move anything.</small>';
+const water=d=>`<h2>Water</h2><div class="row"><span class="grow"><b>${S.water[d]||0}</b> glasses today</span>${btn('water','−1',-1)}${btn('water','+1 glass',1)}</div>`+(S.waterEvery?btn('waterrem','Turn water reminders off',0):btn('waterrem','Remind me every 2 hours',2))+'<br><small>Reminders work while the app is open, 7 AM to 9 PM.</small>';
+const meals=d=>'<h2>Meals</h2><form data-f="meals"><input type="hidden" name="date" value="'+d+'"><input name="text" class="grow" placeholder="What did you eat?" required><button>Save</button></form>'+S.meals.filter(m=>m.date==d).map(m=>`<div class="row"><span class="grow">${esc(m.text)}</span>${btn('del','Delete','meals:'+m.id)}</div>`).join('');
+let nsub='';
+function notes(){const list=[...S.notes].sort((a,b)=>!!b.pin-!!a.pin).filter(n=>(!nsub||n.cat==nsub)&&(n.text+n.cat+(n.kind||'')).toLowerCase().includes(q.toLowerCase()));
+return `<h2>Notes and formulas</h2><form id="noteform"><input name="text" class="grow" placeholder="Note, formula, question or link" required><select name="cat">${opts(SUB)}</select><select name="kind">${opts(KIND)}</select><label>Photo <input type="file" name="pic" accept="image/*"></label><button>Save note</button></form><input id="q" placeholder="Search notes" value="${esc(q)}"><p>${['',...SUB].map(x=>btn('nsub',x||'All',x,x==nsub)).join(' ')}</p>`+(list.map(n=>`<div class="row"><span class="grow">${esc(n.text)} <small>${esc(n.cat||'')} ${esc(n.kind||'')}</small></span>${n.photo?btn('photo','Photo',n.id):''}${btn('pin1',n.pin?'★':'☆',n.id,n.pin)}${btn('del','Delete','notes:'+n.id)}</div>`).join('')||'<p>No notes here yet.</p>')}
+const probable=()=>'<h2>Probable questions</h2><p>Practice guesses, not a promise. Paste one per line: Subject | question | short hint</p><textarea id="bulk" rows="3" style="width:100%"></textarea>'+btn('import','Add questions')+(S.probable.map(p=>`<div class="row"><span class="grow"><b>${esc(p.subject)}</b>: ${esc(p.text)}<br><small>${esc(p.hint)}</small></span>${btn('del','Delete','probable:'+p.id)}</div>`).join('')||'<p>Nothing yet.</p>');
+const base=views;
+views=function(){const d=iso(new Date());
+if(tab=='Notes')return notes();
+if(tab=='Health')return water(d)+meals(d)+activity(d)+journal(d);
+if(tab=='Exams')return probable()+base();
+if(tab=='Planner')return sched(d);
+if(tab=='More')return '<h2>More</h2><p>'+MORE.slice(1).map(t=>btn('tab',t=='Planner'?'My schedule':t,t)).join(' ')+'</p>';
+if(tab=='Settings'){const c=S.sched;return '<h2>My schedule</h2>'+[['out','Leave home'],['cs','College starts'],['ce','College ends'],['back','Reach home'],['meal','Meal']].map(([k,l])=>`<label class="row"><span class="grow">${l}</span><input type="time" data-sched="${k}" value="${c[k]}"></label>`).join('')+'<p>College days: Sunday to Friday. Set weekly rest days below to change this.</p><h2>App update</h2>'+btn('update','Check for update')+base()}
+if(tab=='Today'){const due=S.tasks.filter(t=>!t.done&&t.due<=d),done=S.habits.filter(h=>S.marks[d+'#'+h.id]=='Done').length;
+return (isRest(d)?'<h2>Rest day</h2>':'')+score(d)+focus(d)+sched(d)+'<h2>Study today</h2><small>Pick one or two. The rest can wait.</small>'+(study(d)||'<p>Nothing planned.</p>')+'<h2>Tasks due</h2>'+(due.map(taskRow).join('')||'<p>Nothing due.</p>')+water(d)+`<h2>Daily routine</h2><details><summary>${done} habits done today. Tap to log any.</summary>`+S.habits.map(h=>`<div class="row"><span class="grow">${esc(h.text)}</span>${btn('mark','Done',h.id+':Done',S.marks[d+'#'+h.id]=='Done')}</div>`).join('')+'</details>'}
+return base()};
+// progress counts study and tasks only, so skipped habits are never a failure
+score=function(d){const a=[...plan(d).map((_,i)=>!!S.study[d+'#'+i]),...S.tasks.filter(t=>t.due==d||t.due<d&&!t.done).map(t=>t.done)],n=a.filter(Boolean).length;return `<h2>Today's progress</h2><progress max="${a.length||1}" value="${n}"></progress><small>${n} of ${a.length} done</small>`};
+document.addEventListener('submit',async e=>{if(e.target.id!='noteform')return;e.preventDefault();const f=new FormData(e.target),n={id:Date.now().toString(36),text:f.get('text').trim(),cat:f.get('cat'),kind:f.get('kind')},pic=f.get('pic');if(!n.text)return;
+if(pic?.size)try{await photo('put',n.id,await shrink(pic));n.photo=1}catch(x){return say('Could not save that photo.')}S.notes.push(n);save();render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=nsub]');if(b){nsub=b.dataset.id;render()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.sched;if(k&&e.target.value){S.sched={...S.sched,[k]:e.target.value};save()}});
+setInterval(()=>{const h=new Date().getHours();if(S.waterEvery&&h>=7&&h<21&&Date.now()-S.waterLast>=S.waterEvery*36e5){S.waterLast=Date.now();save();say('Time to drink some water.');popup('Time to drink some water.')}},30000);
+render();
+function lock(){if(!S.pin)return;const o=document.createElement('div'),under=[...document.querySelectorAll('header,main,#msg')];under.forEach(x=>x.inert=true);o.style.cssText='position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;gap:8px;text-align:center';o.innerHTML='<h2>Locked</h2><input type="password" data-pin aria-label="PIN" placeholder="Enter PIN"><button>Unlock</button><small></small><label><input type="checkbox" data-show> Show PIN</label>';o.dataset.pins='';document.body.append(o);const [,i,b,w]=o.children,go=()=>{if(i.value===S.pin){under.forEach(x=>x.inert=false);o.remove()}else w.textContent='Wrong PIN. Try again.'};b.onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()};i.focus()}
+document.addEventListener('change',e=>{if(e.target.matches('[data-show]'))e.target.closest('[data-pins]').querySelectorAll('[data-pin]').forEach(i=>i.type=e.target.checked?'text':'password')});
+lock();remind();
+</script><script>if('serviceWorker' in navigator&&location.protocol!='file:'&&!window.__TAURI__)navigator.serviceWorker.register('sw.js')</script><script src="extras.js"></script></body></html>
